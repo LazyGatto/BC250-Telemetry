@@ -462,8 +462,36 @@
                 </div>
             </section>
 
-            <!-- CPU CORE -->
+            <!-- FAN -->
             <section class="board-card accent-cpu" style="grid-column:2;grid-row:1">
+                <div class="card-title accent-cpu">FAN</div>
+                <div class="board-hero">
+                    <div class="board-hero-item">
+                        <span class="lbl">FAN SPEED</span>
+                        <div class="val-box"><span class="val" id="v2-fan-card-rpm">0</span><span class="unit">RPM</span></div>
+                    </div>
+                    <div class="board-hero-item align-end">
+                        <span class="lbl">PWM</span>
+                        <div class="val-box"><span class="val accent-cpu-text" id="v2-fan-card-pwm">0</span><span class="unit accent-cpu-text" id="v2-fan-card-pwm-unit">%</span></div>
+                    </div>
+                </div>
+
+                <!-- Same history buffer/window picker as CPU/GPU CORE: one shared
+                     setting (setWindow() in app.js), smoothed via spark(). -->
+                <div class="board-chart">
+                    <svg viewBox="0 0 200 100" preserveAspectRatio="none" class="board-chart-svg">
+                        <path class="chart-area accent-cpu-text" id="v2-fan-chart-area"></path>
+                        <path class="chart-line-temp accent-cpu-text" id="v2-fan-chart-rpm"></path>
+                    </svg>
+                    <div class="board-chart-legend">
+                        <span class="legend-item accent-cpu-text"><span class="legend-swatch temp"></span>RPM</span>
+                        <span class="legend-window" role="group" aria-label="Chart window"><button type="button" class="win-btn" data-secs="30">30S</button><button type="button" class="win-btn" data-secs="60">1M</button><button type="button" class="win-btn" data-secs="120">2M</button></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CPU CORE -->
+            <section class="board-card accent-cpu" style="grid-column:3;grid-row:1">
                 <div class="card-title accent-cpu">CPU CORE<span class="core-badge" id="v2-cpu-cores-badge" style="display:none" title="8 cores = full Zen2 CCX (EFI core unlock). 6 = commonly cited factory baseline. Either can vary per unit."><span class="core-badge-val" id="v2-cpu-cores">6</span><span class="core-badge-unit">/8 CORES</span></span></div>
                 <div class="board-hero">
                     <div class="board-hero-item">
@@ -531,7 +559,7 @@
             </section>
 
             <!-- GPU CORE -->
-            <section class="board-card accent-gpu" style="grid-column:3;grid-row:1">
+            <section class="board-card accent-gpu" style="grid-column:4;grid-row:1">
                 <div class="card-title accent-gpu">GPU CORE<span class="core-badge" id="v2-gpu-cus-badge" style="display:none" title="40 CU = full RDNA2 die (WGP unlock). 24 = commonly cited factory baseline. Either can vary per unit."><span class="core-badge-val" id="v2-gpu-cus">24</span><span class="core-badge-unit">/40 CU</span></span></div>
                 <div class="board-hero">
                     <div class="board-hero-item">
@@ -593,33 +621,7 @@
                 </div>
             </section>
 
-            <!-- FAN -->
-            <section class="board-card accent-cpu" style="grid-column:4;grid-row:1">
-                <div class="card-title accent-cpu">FAN</div>
-                <div class="board-hero">
-                    <div class="board-hero-item">
-                        <span class="lbl">FAN SPEED</span>
-                        <div class="val-box"><span class="val" id="v2-fan-card-rpm">0</span><span class="unit">RPM</span></div>
-                    </div>
-                    <div class="board-hero-item align-end">
-                        <span class="lbl">PWM</span>
-                        <div class="val-box"><span class="val accent-cpu-text" id="v2-fan-card-pwm">0</span><span class="unit accent-cpu-text" id="v2-fan-card-pwm-unit">%</span></div>
-                    </div>
-                </div>
 
-                <!-- Same history buffer/window picker as CPU/GPU CORE: one shared
-                     setting (setWindow() in app.js), smoothed via spark(). -->
-                <div class="board-chart">
-                    <svg viewBox="0 0 200 100" preserveAspectRatio="none" class="board-chart-svg">
-                        <path class="chart-area accent-cpu-text" id="v2-fan-chart-area"></path>
-                        <path class="chart-line-temp accent-cpu-text" id="v2-fan-chart-rpm"></path>
-                    </svg>
-                    <div class="board-chart-legend">
-                        <span class="legend-item accent-cpu-text"><span class="legend-swatch temp"></span>RPM</span>
-                        <span class="legend-window" role="group" aria-label="Chart window"><button type="button" class="win-btn" data-secs="30">30S</button><button type="button" class="win-btn" data-secs="60">1M</button><button type="button" class="win-btn" data-secs="120">2M</button></span>
-                    </div>
-                </div>
-            </section>
 
         </main>
 
