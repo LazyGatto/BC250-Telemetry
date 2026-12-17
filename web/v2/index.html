@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BC-250 HUD · v2</title>
     <link rel="icon" type="image/svg+xml" href="/favicon-pulse.svg">
-    <link rel="stylesheet" href="style.css?v=b03230234c17">
+    <link rel="stylesheet" href="style.css?v=c15d317f61e7">
     <link rel="stylesheet" href="bc250-board.css?v=5207f569adac">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
@@ -25,7 +25,7 @@
 
                 <div class="board-hero" id="v2-board-hero">
                     <div class="board-hero-item ppt-item" id="v2-ppt-stat">
-                        <span class="lbl">SMU PPT</span>
+                        <span class="lbl">GPU PWR</span>
                         <div class="val-box"><span class="val" id="v2-ppt">0.0</span><span class="unit unit-amber">W</span></div>
                     </div>
                     <div class="board-hero-item align-end">
@@ -593,17 +593,43 @@
                 </div>
             </section>
 
+            <!-- FAN -->
+            <section class="board-card accent-cpu" style="grid-column:4;grid-row:1">
+                <div class="card-title accent-cpu">FAN</div>
+                <div class="board-hero">
+                    <div class="board-hero-item">
+                        <span class="lbl">FAN SPEED</span>
+                        <div class="val-box"><span class="val" id="v2-fan-card-rpm">0</span><span class="unit">RPM</span></div>
+                    </div>
+                    <div class="board-hero-item align-end">
+                        <span class="lbl">PWM</span>
+                        <div class="val-box"><span class="val accent-cpu-text" id="v2-fan-card-pwm">0</span><span class="unit accent-cpu-text" id="v2-fan-card-pwm-unit">%</span></div>
+                    </div>
+                </div>
+
+                <!-- Same history buffer/window picker as CPU/GPU CORE: one shared
+                     setting (setWindow() in app.js), smoothed via spark(). -->
+                <div class="board-chart">
+                    <svg viewBox="0 0 200 100" preserveAspectRatio="none" class="board-chart-svg">
+                        <path class="chart-area accent-cpu-text" id="v2-fan-chart-area"></path>
+                        <path class="chart-line-temp accent-cpu-text" id="v2-fan-chart-rpm"></path>
+                    </svg>
+                    <div class="board-chart-legend">
+                        <span class="legend-item accent-cpu-text"><span class="legend-swatch temp"></span>RPM</span>
+                        <span class="legend-window" role="group" aria-label="Chart window"><button type="button" class="win-btn" data-secs="30">30S</button><button type="button" class="win-btn" data-secs="60">1M</button><button type="button" class="win-btn" data-secs="120">2M</button></span>
+                    </div>
+                </div>
+            </section>
+
         </main>
 
         <div class="dash-switch-link">
-            <!-- NOT "/" — if BC250_DEFAULT_DASHBOARD=v2, server.py 302-redirects
-                 "/" straight back to "/v2/", which would make this link a no-op. /index.html
-                 always serves v1 directly, bypassing the root redirect rule. -->
-            <a href="/index.html">← Classic dashboard</a>
+            <!-- v2 is the only dashboard now; /v2/ is also reachable directly. -->
+            <a href="/v2/">← Reload dashboard</a>
         </div>
     </div>
 
     <script src="memory.js?v=b61022a43494"></script>
-    <script src="app.js?v=58b9b084bbcd"></script>
+    <script src="app.js?v=d8bee348da55"></script>
 </body>
 </html>

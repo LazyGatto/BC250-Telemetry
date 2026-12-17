@@ -7,7 +7,6 @@ Wants=apu-telemetry.service
 Type=simple
 User=TELEMETRY_USER
 WorkingDirectory=TELEMETRY_WEB_DIR
-Environment=BC250_DEFAULT_DASHBOARD=TELEMETRY_DEFAULT_DASHBOARD
 ExecStart=/usr/bin/python3 TELEMETRY_WEB_DIR/server.py
 Restart=always
 RestartSec=3

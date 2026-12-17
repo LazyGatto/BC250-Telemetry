@@ -20,16 +20,15 @@ It merges two data sources into one JSON snapshot every ~700 ms:
   hwmon directories.
 
 Everything is written atomically to `/run/apu_telemetry.json`, served by a
-small bundled web server (`web/server.py`) on port 8090 with two dashboard
-variants — `/` (classic HUD) and `/v2/` (animated board diagram), both
-always reachable regardless of which one is the default.
+small bundled web server (`web/server.py`) on port 8090 with one dashboard —
+`/v2/` (animated board diagram); `/` redirects there.
 
 Optional GDDR6 temperatures are collected by a separate service that patches
 SMU at startup. The installer asks whether to enable it on a supported BC-250
 P3.0 board; `--memory-temp` / `--no-memory-temp` select it without a prompt.
 The daemon includes `memory` in `/run/apu_telemetry.json`, and the API serves
-that same snapshot. The v2 dashboard shows chip temperatures, average and
-hotspot with freshness/error states; the classic dashboard is unchanged. See [memory service](memory/README.md)
+that same snapshot. The dashboard shows chip temperatures, average and
+hotspot with freshness/error states, plus fan RPM history. See [memory service](memory/README.md)
 for the JSON contract, compatibility checks and firmware limitations.
 The SMU access and payload are adapted from
 [pan-Rijovich/bc250-memory-temperature](https://github.com/pan-Rijovich/bc250-memory-temperature)
@@ -105,9 +104,9 @@ A drop-in fragment lives in [`mangohud/MangoHud-bc250.conf`](mangohud/MangoHud-b
 
 ## Screenshots
 
-| Classic (`/`) | v2 — animated board diagram (`/v2/`) |
-|---|---|
-| ![Classic dashboard](images/v1.jpg) | ![v2 dashboard](images/v2.jpg) |
+| v2 — animated board diagram (`/v2/`) |
+|---|
+| ![v2 dashboard](images/v2.jpg) |
 
 ## Quick start
 
@@ -121,14 +120,9 @@ sudo ./install.sh
 
 `install.sh` compiles the daemon (or falls back to the prebuilt
 `apu_telemetry` binary next to it), sets up the `nct6683` fan-controller
-module, installs the systemd units, asks about memory monitoring and which dashboard to serve by
-default at `/` — classic (`v1`) or the animated diagram (`v2`); the other
-stays reachable either way. To skip the prompt (e.g. for a scripted
-install):
-
-```bash
-sudo ./install.sh --dashboard=v2   # or v1
-```
+module, installs the systemd units and asks about memory monitoring (skip
+that prompt with `--memory-temp` / `--no-memory-temp`). The dashboard is
+always the animated diagram (`/v2/`); `/` redirects there.
 
 Check that it's running:
 
@@ -140,8 +134,7 @@ cat /run/apu_telemetry.json | jq .
 Web UI:
 
 ```
-http://<board-ip>:8090/       — classic HUD
-http://<board-ip>:8090/v2/    — animated board diagram
+http://<board-ip>:8090/       — animated board diagram (redirects to /v2/)
 ```
 
 Update (re-run over an already-running install):

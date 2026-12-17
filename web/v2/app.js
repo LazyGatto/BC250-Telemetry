@@ -19,7 +19,7 @@ const WINDOWS = [
 const DEFAULT_WINDOW = 30;
 const pointsFor = (secs) => Math.round((secs * 1000) / POLL_MS);
 const HISTORY_MAX = pointsFor(WINDOWS[WINDOWS.length - 1].secs);
-const history = { cpuTemp: [], cpuFreq: [], gpuTemp: [], gpuClock: [] };
+const history = { cpuTemp: [], cpuFreq: [], gpuTemp: [], gpuClock: [], fanRpm: [] };
 
 let windowSecs = DEFAULT_WINDOW;
 try {
@@ -47,6 +47,8 @@ function drawCharts() {
     setPath('v2-gpu-chart-area', spark(inWindow('gpuTemp'), 200, 100, true, 6));
     setPath('v2-gpu-chart-temp', spark(inWindow('gpuTemp'), 200, 100, false, 6));
     setPath('v2-gpu-chart-freq', spark(inWindow('gpuClock'), 200, 100, false, 200));
+    setPath('v2-fan-chart-area', spark(inWindow('fanRpm'), 200, 100, true, 300));
+    setPath('v2-fan-chart-rpm', spark(inWindow('fanRpm'), 200, 100, false, 300));
 }
 
 // Both cards carry the same buttons and drive one shared setting, so the CPU
@@ -235,7 +237,7 @@ function setGlow(id, watts, max) {
 // Renders the SVG board's live state: heat glow (driven by SMU PPT), VRM
 // glow intensity, fan speed, and the "current flow" animation on the traces.
 function paintBoard(ppt, cpuPout, gpuPout, fanRpm, totalPower) {
-    // Same 150/180W thresholds as the .ppt-item warning/critical classes on the SMU PPT card.
+    // Same 150/180W thresholds as the .ppt-item warning/critical classes on the GPU PWR card.
     const heat = Math.min(1, Math.max(0, ppt / 200));
     const heatEl = document.getElementById('bc-heat');
     if (heatEl) {
@@ -276,10 +278,14 @@ function updateUI() {
     const p = state.prevFrame || {};
 
     const cpuDie = pick(sw.cpu_temp_c, p.cpuDie ?? 0);
-    const gpuDie = pick(sw.gpu_temp_c, p.gpuDie ?? 0);
+    // The amdgpu edge sensor is dead on the BC-250 (reads 0) — keep the raw
+    // value and fall back to the live VRM temperature below, once gpuT is known.
+    const gpuDieRaw = pick(sw.gpu_temp_c, p.gpuDie ?? 0);
     const cpuFreq = pick(sw.cpu_freq_mhz, p.cpuFreq ?? 0);
     const gpuClock = pick(sw.gpu_sclk_mhz, p.gpuClock ?? 0);
-    const ppt = pick(sw.gpu_ppt_w, p.ppt ?? 0);
+    // The amdgpu PPT sensor is broken on the BC-250 (reads garbage ~1746 W) —
+    // use the real GPU-rail power from hardware.gpu instead.
+    const ppt = gpu.valid ? gpu.pout : (p.ppt ?? 0);
     const nvme = pick(sw.nvme_temp_c, p.nvme ?? 0);
     const t14 = pick(sw.nct_t14_c, p.t14 ?? 0);
     const t15 = pick(sw.nct_t15_c, p.t15 ?? 0);
@@ -300,6 +306,8 @@ function updateUI() {
     const gpuIout = gpu.valid ? gpu.iout : (p.gpuIout ?? 0);
     const gpuPout = gpu.valid ? gpu.pout : (p.gpuPout ?? 0);
     const gpuT = gpu.valid ? gpu.temp : (p.gpuT ?? 0);
+    // Dead edge sensor (gpuDieRaw <= 0.5) → show the live VRM temperature.
+    const gpuDie = gpuDieRaw > 0.5 ? gpuDieRaw : gpuT;
     const gpuTempWarning = gpu.valid ? !!gpu.temp_warning : (p.gpuTempWarning ?? false);
     const gpuTempFault = gpu.valid ? !!gpu.temp_fault : (p.gpuTempFault ?? false);
     const gpuIoutWarning = gpu.valid ? !!gpu.iout_warning : (p.gpuIoutWarning ?? false);
@@ -321,6 +329,7 @@ function updateUI() {
         pushHistory('cpuFreq', cpuFreq);
         pushHistory('gpuTemp', gpuDie);
         pushHistory('gpuClock', gpuClock);
+        pushHistory('fanRpm', fanRpm);
         drawCharts();
     }
 
@@ -340,6 +349,9 @@ function updateUI() {
     }
     setText('v2-fan-rpm', Math.round(smooth('fanRpmTxt', fanRpm, SMOOTHING_CRISP)).toString());
     setText('v2-fan-pwm', Math.round(smooth('fanPwm', fanPwm, SMOOTHING_CRISP)).toString());
+    // The FAN card mirrors the same two figures.
+    setText('v2-fan-card-rpm', Math.round(smooth('fanRpmCardTxt', fanRpm, SMOOTHING_CRISP)).toString());
+    setText('v2-fan-card-pwm', Math.round(smooth('fanPwmCard', fanPwm, SMOOTHING_CRISP)).toString());
 
     // Second (backplate) fan — the block and its SVG model only appear if the
     // daemon actually reports cooling.vrm_fan_rpm (field isn't guaranteed, degrade quietly).

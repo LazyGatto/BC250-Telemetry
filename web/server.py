@@ -10,28 +10,21 @@ import telemetry
 PORT = int(os.environ.get("BC250_WEB_PORT", 8090))
 DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 
-# Which dashboard to serve at "/": v1 (classic, default) or v2
-# (animated board diagram). We check this ONCE at startup, not on every
-# request — and deliberately verify that v2/index.html actually exists on
-# disk: if the env var is garbled, stale (an old build without v2/), or
-# just unrecognized, we quietly fall back to v1 instead of 404ing or
-# crashing on "/".
-_requested_dashboard = os.environ.get("BC250_DEFAULT_DASHBOARD", "v1").strip().lower()
-if _requested_dashboard == "v2":
-    if os.path.isfile(os.path.join(DIRECTORY, "v2", "index.html")):
-        DEFAULT_DASHBOARD = "v2"
-    else:
-        print(f"[WARN] BC250_DEFAULT_DASHBOARD=v2, but {DIRECTORY}/v2/index.html was not found — falling back to v1.")
-        DEFAULT_DASHBOARD = "v1"
-elif _requested_dashboard == "v1":
-    DEFAULT_DASHBOARD = "v1"
-else:
-    print(f"[WARN] Unrecognized BC250_DEFAULT_DASHBOARD={_requested_dashboard!r} — falling back to v1.")
-    DEFAULT_DASHBOARD = "v1"
+# The only dashboard: v2 (animated board diagram). "/" 302-redirects to
+# "/v2/" (see do_GET below). The old BC250_DEFAULT_DASHBOARD env var and the
+# v1 fallback are gone — v1 (index.html/app.js/style.css) was removed.
+DEFAULT_DASHBOARD = "v2"
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=DIRECTORY, **kwargs)
+
+    def end_headers(self):
+        # Static files change per release, so never let a client (or a proxy)
+        # hold on to a stale copy: the ?v= cache-bust query strings and this
+        # header together force a re-fetch every time.
+        self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
+        super().end_headers()
 
     def _send_json(self, payload, status=200, *, allow_nan=True):
         # Serialize BEFORE sending headers: if json.dumps raises (e.g. a
