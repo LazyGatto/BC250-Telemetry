@@ -49,6 +49,12 @@ function drawCharts() {
     setPath('v2-gpu-chart-freq', spark(inWindow('gpuClock'), 200, 100, false, 200));
     setPath('v2-fan-chart-area', spark(inWindow('fanRpm'), 200, 100, true, 300));
     setPath('v2-fan-chart-rpm', spark(inWindow('fanRpm'), 200, 100, false, 300));
+    // Max/min RPM over the selected window — one-line readout under the chart.
+    const fanWin = inWindow('fanRpm');
+    if (fanWin.length) {
+        setText('v2-fan-card-max', Math.round(Math.max(...fanWin)).toString());
+        setText('v2-fan-card-min', Math.round(Math.min(...fanWin)).toString());
+    }
 }
 
 // Both cards carry the same buttons and drive one shared setting, so the CPU

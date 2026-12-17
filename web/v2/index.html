@@ -488,6 +488,15 @@
                         <span class="legend-window" role="group" aria-label="Chart window"><button type="button" class="win-btn" data-secs="30">30S</button><button type="button" class="win-btn" data-secs="60">1M</button><button type="button" class="win-btn" data-secs="120">2M</button></span>
                     </div>
                 </div>
+
+                <!-- Max/min over the selected window — same one-line style as the
+                     OVERCLOCK card's Max/Min Clock. -->
+                <div class="board-row">
+                    <div class="board-row-main">
+                        <span>Max RPM <span class="r-val" id="v2-fan-card-max">0</span></span>
+                        <span>Min RPM <span class="r-val" id="v2-fan-card-min">0</span></span>
+                    </div>
+                </div>
             </section>
 
             <!-- CPU CORE -->
@@ -632,6 +641,6 @@
     </div>
 
     <script src="memory.js?v=b61022a43494"></script>
-    <script src="app.js?v=d8bee348da55"></script>
+    <script src="app.js?v=c568105f148c"></script>
 </body>
 </html>
