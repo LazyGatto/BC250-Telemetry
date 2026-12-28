@@ -377,6 +377,28 @@ function updateUI() {
         setDuration('bc-fan2-blades', 0);
     }
 
+    // --- COOLING card: the three Arctic Fan Controller channels (web/extra_telemetry.py) ---
+    // The extra collector is a separate daemon, so its fields are optional: if it
+    // isn't running, each row keeps its last/initial reading instead of snapping
+    // to 0, hence the per-field typeof guards rather than the pick()/smooth() flow.
+    if (Array.isArray(cl.arctic)) {
+        // channel 1/2 are the radiator, channel 3 is the VRM/backplate fan.
+        for (const fan of cl.arctic) {
+            const isVrm = fan.channel === 3;
+            const rpmId = isVrm ? 'v2-fan-vrm' : 'v2-fan-rad' + fan.channel;
+            const pwmId = isVrm ? 'v2-fan-vrm-pwm' : 'v2-fan-rad' + fan.channel + '-pwm';
+            if (typeof fan.rpm === 'number') setText(rpmId, Math.round(fan.rpm).toString());
+            if (typeof fan.pwm_pct === 'number') setText(pwmId, fan.pwm_pct + '%');
+        }
+    }
+
+    // --- BOARD card + OVERCLOCK panel: extra nct6686 temp and the PMIC rails ---
+    const extraTemps = latest.extra_temps || {};
+    if (typeof extraTemps.vrm_mos_c === 'number') setText('v2-board-vrm-mos', extraTemps.vrm_mos_c.toFixed(1));
+    // 12V is already volts in the snapshot (no /1000); quiet when the rail is invalid.
+    if (cpu.valid && typeof cpu.vin === 'number') setText('v2-board-12v', cpu.vin.toFixed(1));
+    if (gpu.valid && typeof gpu.vout === 'number') setText('v2-gpu-oc-vout', gpu.vout.toFixed(3));
+
     // Memory/Fabric — same idea, gated on df_pstate/mem_clock_mhz being present in software.
     const hasMemInfo = typeof sw.df_pstate === 'number' && sw.df_pstate >= 0
         && typeof sw.mem_clock_mhz === 'number' && sw.mem_clock_mhz >= 0;

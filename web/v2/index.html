@@ -460,14 +460,23 @@
                         <div class="mini-bar"><div class="mini-bar-fill" id="v2-rail-vin-bar" data-max="13"></div></div>
                     </div>
                 </div>
+
+                <!-- From the extra daemon (nct6686) + the PMIC snapshot: the VRM
+                     MOSFET temperature and the 12V rail input. -->
+                <div class="board-row">
+                    <div class="board-row-main"><span>VRM MOS <span class="r-val" id="v2-board-vrm-mos">0</span></span><span>°C</span></div>
+                </div>
+                <div class="board-row">
+                    <div class="board-row-main"><span>12V IN <span class="r-val" id="v2-board-12v">0</span></span><span>V</span></div>
+                </div>
             </section>
 
-            <!-- FAN -->
+            <!-- COOLING -->
             <section class="board-card accent-cpu" style="grid-column:2;grid-row:1">
-                <div class="card-title accent-cpu">FAN</div>
+                <div class="card-title accent-cpu">COOLING</div>
                 <div class="board-hero">
                     <div class="board-hero-item">
-                        <span class="lbl">FAN SPEED</span>
+                        <span class="lbl">PUMP RPM</span>
                         <div class="val-box"><span class="val" id="v2-fan-card-rpm">0</span><span class="unit">RPM</span></div>
                     </div>
                     <div class="board-hero-item align-end">
@@ -484,17 +493,37 @@
                         <path class="chart-line-temp accent-cpu-text" id="v2-fan-chart-rpm"></path>
                     </svg>
                     <div class="board-chart-legend">
-                        <span class="legend-item accent-cpu-text"><span class="legend-swatch temp"></span>RPM</span>
+                        <span class="legend-item accent-cpu-text"><span class="legend-swatch temp"></span>PUMP</span>
                         <span class="legend-window" role="group" aria-label="Chart window"><button type="button" class="win-btn" data-secs="30">30S</button><button type="button" class="win-btn" data-secs="60">1M</button><button type="button" class="win-btn" data-secs="120">2M</button></span>
                     </div>
                 </div>
 
                 <!-- Max/min over the selected window — same one-line style as the
-                     OVERCLOCK card's Max/Min Clock. -->
+                     OVERCLOCK card's Max/Min Clock. The chart itself still tracks
+                     the pump (cooling.fan_rpm); the rows below are the Arctic
+                     radiator fans + the VRM (backplate) fan from the extra daemon. -->
                 <div class="board-row">
                     <div class="board-row-main">
                         <span>Max RPM <span class="r-val" id="v2-fan-card-max">0</span></span>
                         <span>Min RPM <span class="r-val" id="v2-fan-card-min">0</span></span>
+                    </div>
+                </div>
+                <div class="board-row">
+                    <div class="board-row-main">
+                        <span>RAD 1 <span class="r-val" id="v2-fan-rad1">0</span></span>
+                        <span>PWM <span class="r-val" id="v2-fan-rad1-pwm">0%</span></span>
+                    </div>
+                </div>
+                <div class="board-row">
+                    <div class="board-row-main">
+                        <span>RAD 2 <span class="r-val" id="v2-fan-rad2">0</span></span>
+                        <span>PWM <span class="r-val" id="v2-fan-rad2-pwm">0%</span></span>
+                    </div>
+                </div>
+                <div class="board-row">
+                    <div class="board-row-main">
+                        <span>VRM FAN <span class="r-val" id="v2-fan-vrm">0</span></span>
+                        <span>PWM <span class="r-val" id="v2-fan-vrm-pwm">0%</span></span>
                     </div>
                 </div>
             </section>
@@ -627,6 +656,9 @@
                     <div class="board-row">
                         <div class="board-row-main"><span>Min Clock</span><span class="r-val"><span id="v2-gpu-oc-minfreq">0</span> MHz</span></div>
                     </div>
+                    <div class="board-row">
+                        <div class="board-row-main"><span>GPU Core V</span><span class="r-val"><span id="v2-gpu-oc-vout">0</span> V</span></div>
+                    </div>
                 </div>
             </section>
 
@@ -641,6 +673,6 @@
     </div>
 
     <script src="memory.js?v=b61022a43494"></script>
-    <script src="app.js?v=c568105f148c"></script>
+    <script src="app.js?v=765e39360667"></script>
 </body>
 </html>

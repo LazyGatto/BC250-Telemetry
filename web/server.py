@@ -10,6 +10,38 @@ import telemetry
 PORT = int(os.environ.get("BC250_WEB_PORT", 8090))
 DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 
+# Companion to /run/apu_telemetry.json, written by web/extra_telemetry.py
+# (Arctic Fan Controller + nct6686 VRM temps). Merged into each snapshot on
+# serve, not by the daemon, so the main C++ daemon stays untouched.
+EXTRA_TELEMETRY_PATH = '/run/apu_telemetry_extra.json'
+
+
+def merge_extra(snapshot, extra):
+    # Top-level keys from the extra file add to / override the snapshot.
+    # "cooling" is a sub-merge so the main daemon's pump fan_rpm/fan_pwm_pct
+    # survive alongside the extra daemon's fan readings under the same key.
+    merged = dict(snapshot)
+    for key, value in extra.items():
+        if key == 'cooling' and isinstance(value, dict):
+            cooling = dict(merged.get('cooling') or {})
+            cooling.update(value)
+            merged[key] = cooling
+        else:
+            merged[key] = value
+    return merged
+
+
+def read_extra():
+    # A missing or corrupt extra file must never take down the main snapshot,
+    # so every failure path returns None and the caller serves it unchanged.
+    try:
+        with open(EXTRA_TELEMETRY_PATH) as source:
+            data = json.load(source)
+        return data if isinstance(data, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
 # The only dashboard: v2 (animated board diagram). "/" 302-redirects to
 # "/v2/" (see do_GET below). The old BC250_DEFAULT_DASHBOARD env var and the
 # v1 fallback are gone — v1 (index.html/app.js/style.css) was removed.
@@ -47,6 +79,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         # The daemon owns the complete snapshot, including memory telemetry.
         if self.path == '/api/telemetry':
             snapshot = telemetry.read_telemetry()
+            # Fold in the extra collector (Arctic fans, nct VRM temps) when it
+            # is present and the main snapshot is healthy — a broken main
+            # daemon still reports 503 on its own, untouched by extra.
+            if 'error' not in snapshot:
+                extra = read_extra()
+                if extra:
+                    snapshot = merge_extra(snapshot, extra)
             # A missing/corrupt snapshot degrades to an error object; report
             # it as 503 so monitoring can tell a broken daemon from a healthy
             # one. The frontend already treats any error body as a failure.
