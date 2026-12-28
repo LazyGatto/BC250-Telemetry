@@ -45,7 +45,7 @@ body {
 .hud-container {
     position: relative; z-index: 1;
     width: 100%;
-    max-width: 1120px;
+    max-width: 1420px;
     margin: 0 auto;
     padding: 28px;
     /* Extra bottom clearance so the fixed .dash-switch-link (below) never
